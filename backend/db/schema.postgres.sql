@@ -1,0 +1,78 @@
+-- =========================
+-- Companies
+-- =========================
+CREATE TABLE companies (
+    company_id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    domain TEXT,
+    careers_url TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(domain)
+);
+
+-- =========================
+-- Job Applications
+-- =========================
+CREATE TABLE job_applications (
+    application_id SERIAL PRIMARY KEY,
+    company_id INTEGER NOT NULL,
+    role_title TEXT NOT NULL,
+    current_state TEXT NOT NULL,
+    applied_date TIMESTAMP,
+    last_state_change TIMESTAMP,
+    source TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (company_id) REFERENCES companies(company_id),
+    CHECK (current_state IN (
+      'DISCOVERED','APPLIED','ACKNOWLEDGED','ASSESSMENT',
+      'INTERVIEW','OFFER','REJECTED','WITHDRAWN','ARCHIVED','NO_RESPONSE'
+    ))
+);
+
+-- =========================
+-- Emails (Immutable)
+-- =========================
+CREATE TABLE emails (
+    email_id SERIAL PRIMARY KEY,
+    message_id TEXT UNIQUE NOT NULL,
+    sender TEXT NOT NULL,
+    subject TEXT,
+    body TEXT,
+    received_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =========================
+-- Events (Audit Log)
+-- =========================
+CREATE TABLE events (
+    event_id SERIAL PRIMARY KEY,
+    event_type TEXT NOT NULL,
+    application_id INTEGER,
+    payload JSONB,
+    triggered_by TEXT NOT NULL, -- system | user
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (application_id) REFERENCES job_applications(application_id),
+    CHECK (event_type IN (
+      'EMAIL_RECEIVED','EMAIL_LINKED','STATE_TRANSITIONED',
+      'REMINDER_SCHEDULED','REMINDER_SENT',
+      'MANUAL_OVERRIDE'
+    ))
+);
+
+-- =========================
+-- Reminders
+-- =========================
+CREATE TABLE reminders (
+    reminder_id SERIAL PRIMARY KEY,
+    application_id INTEGER NOT NULL,
+    reminder_type TEXT NOT NULL,
+    scheduled_for TIMESTAMP NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_by TEXT NOT NULL, -- system | user
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (application_id) REFERENCES job_applications(application_id)
+);
