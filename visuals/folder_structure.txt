@@ -1,0 +1,33 @@
+.
+├── backend
+│   ├── classifier
+│   └── db
+│       ├── schema.postgres.sql
+│       └── schema.sql
+├── docker
+│   ├── n8n
+│   │   └── data
+│   └── postgres
+│       └── data
+├── docker-compose.yml
+├── Dockerfile
+├── docs
+│   ├── architecture.md
+│   ├── corrections.md
+│   └── future_tasks.md
+├── envs
+├── requirements.txt
+├── session.session
+├── telegram
+│   ├── config.py
+│   ├── database.py
+│   ├── httpx_find.py
+│   ├── link_extractor.py
+│   ├── main.py
+│   ├── pipeline.log
+│   ├── scraper.py
+│   ├── session.session
+│   ├── telegram_listener.py
+│   └── utils.py
+└── visuals
+    └── folder_structure.txt

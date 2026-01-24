@@ -76,3 +76,10 @@ CREATE TABLE reminders (
 
     FOREIGN KEY (application_id) REFERENCES job_applications(application_id)
 );
+
+-- =========================
+-- Email Classification Status (Read Model)
+-- =========================
+CREATE TABLE email_classification_status (
+    email_id INTEGER PRIMARY KEY REFERENCES emails(email_id) ON DELETE CASCADE
+);

@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  pipeline-app:
+    build: .
+    container_name: job-aggregation-pipeline
+    environment:
+      - PYTHONUNBUFFERED=1
+    env_file:
+      - ./envs/.env
+    networks:
+      - infra_net
+    restart: unless-stopped
+    command: ["python", "main.py"]
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:16
+    container_name: job-postgres
+    networks:
+      - infra_net
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: job_tracker
+      POSTGRES_USER: job_user
+      POSTGRES_PASSWORD: strongpassword
+    volumes:
+      - ./docker/postgres/data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    networks:
+      - infra_net
+    ports:
+      - "5679:5678"
+    environment:
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_EDITOR_BASE_URL=http://localhost:5679
+      - GENERIC_TIMEZONE=Asia/Kolkata
+      - N8N_LOG_LEVEL=info
+      - N8N_USER_FOLDER=/home/node/.n8n
+    volumes:
+      - ./docker/n8n/data:/home/node/.n8n
+    restart: unless-stopped
+
+networks:
+  infra_net:
+    external: true

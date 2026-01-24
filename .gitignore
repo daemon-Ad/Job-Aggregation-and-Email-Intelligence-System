@@ -36,3 +36,14 @@ pip-log.txt
 
 # OS generated files
 .ls_override
+
+# Custom Ignores
+/envs/
+/archives/
+# Session files
+*.session
+
+# Docker data
+docker/n8n/data/
+docker/postgres/data/
+
