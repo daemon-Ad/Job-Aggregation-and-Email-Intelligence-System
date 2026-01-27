@@ -86,12 +86,13 @@ class Database:
         
         try:
             async with self.pool.acquire() as conn:
+                # The new INSERT statement uses the generic columns
                 await conn.execute(
                     """
                     INSERT INTO opportunities 
                     (id, job_url, apply_url, link_text, score, reasons, 
-                     telegram_message_id, telegram_chat, discovered_at)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                     source_type, source_id, metadata, discovered_at)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
                     ON CONFLICT (apply_url) DO NOTHING
                     """,
                     url_id,
@@ -99,9 +100,10 @@ class Database:
                     apply_url,
                     job_data["link_text"],
                     job_data["score"],
-                    json.dumps(job_data.get("reasons", [])),  # Store as JSON
-                    job_data["source_message"]["message_id"],
-                    job_data["source_message"].get("chat_title"),
+                    json.dumps(job_data.get("reasons", [])),
+                    'telegram',  # Hardcoded source_type
+                    str(job_data["source_message"]["message_id"]),  # Generic source_id
+                    job_data["source_message"].get("chat_title"),   # Generic metadata
                     datetime.now(timezone.utc)
                 )
                 

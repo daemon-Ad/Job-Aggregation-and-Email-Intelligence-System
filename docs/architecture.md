@@ -134,7 +134,8 @@ This is a live, asynchronous Python application that discovers job opportunities
 - **Logic:** Interprets the email's content to assign a high-level category.
 - **Output:** Emits an `EMAIL_CLASSIFIED` event containing **exactly one** of the following categories in its payload:
     - **FSM-related:** `APPLICATION_ACK`, `INTERVIEW_SIGNAL`, `ASSESSMENT_SIGNAL`, `OFFER_SIGNAL`, `REJECTION_SIGNAL`.
-    - **Non-FSM:** `NON_JOB`.
+    - **Aggregation-related:** `OPPORTUNITY_SIGNAL`.
+    - **Irrelevant:** `NON_JOB`.
 
 ### 6.2. Opportunity Extraction from Email
 

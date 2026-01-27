@@ -83,3 +83,19 @@ CREATE TABLE reminders (
 CREATE TABLE email_classification_status (
     email_id INTEGER PRIMARY KEY REFERENCES emails(email_id) ON DELETE CASCADE
 );
+
+-- =========================
+-- Opportunities
+-- =========================
+CREATE TABLE opportunities (
+    id TEXT PRIMARY KEY, -- MD5 hash of apply_url for deduplication
+    job_url TEXT,
+    apply_url TEXT UNIQUE NOT NULL,
+    link_text TEXT,
+    score INTEGER,
+    reasons JSONB,
+    source_type TEXT NOT NULL, -- 'telegram' or 'email'
+    source_id TEXT NOT NULL,    -- telegram message_id or email_id
+    metadata TEXT,              -- e.g., Telegram chat title
+    discovered_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);

@@ -1,0 +1,26 @@
+# Ignore docker-specific directories
+docker/
+
+# Ignore Python virtual environment
+venv/
+
+# Ignore Python cache directories
+__pycache__/
+*.pyc
+*.pyo
+
+# Ignore editor/IDE files
+.vscode/
+.idea/
+
+# Ignore environment variables file
+.env
+
+# Ignore n8n-specific data
+docker/n8n/data/
+
+# Ignore postgres-specific data
+docker/postgres/data/
+
+# Log files
+*.log
