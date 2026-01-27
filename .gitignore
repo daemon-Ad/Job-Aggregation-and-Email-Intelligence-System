@@ -47,3 +47,4 @@ pip-log.txt
 docker/n8n/data/
 docker/postgres/data/
 
+knowledge-base-reference.txt
