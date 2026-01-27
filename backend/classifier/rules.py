@@ -29,7 +29,8 @@ PATTERNS = {
         r"hackerrank",
         r"codility",
         r"test.*link",
-        r"assignment"
+        r"assignment",
+        r"screening.*test"
     ],
     "OFFER_SIGNAL": [
         r"offer.*letter",
@@ -78,15 +79,39 @@ PATTERNS = {
 # NON_JOB indicators - These are strong indicators that an email is not job-related.
 NON_JOB_KEYWORDS = [
     'unsubscribe', 'newsletter', 'marketing', 'promotional',
-    'sale', 'discount', 'special offer', 'deal', 'shop now',  # Changed to "special offer"
-    'free shipping', 'limited time', 'your daily digest', 'update from'
+    'sale', 'discount', 'special offer', 'deal', 'shop now',
+    'free shipping', 'limited time', 'your daily digest', 'update from',
+    'welcome to', 'getting started', 'start your first', 'why we\'re different'
 ]
 
+# STRONG non-job senders/subjects that should override everything
+STRONG_NON_JOB_PATTERNS = [
+    r'welcome to (?!.*(?:team|company|organization))',  # Welcome emails (but not to a team/company)
+    r'getting started with',
+    r'start your (first|free)',
+    r'thanks for (signing up|subscribing|joining)',
+    r'verify your (email|account)',
+    r'confirm your (email|subscription)',
+    r'activate your account',
+    r'password reset',
+    r'security alert',
+]
 
 # Keywords that indicate job context, used to prevent false positives for NON_JOB
 JOB_CONTEXT_KEYWORDS = [
     'job', 'position', 'role', 'hiring', 'career', 'interview', 'application',
-    'opening', 'vacancy', 'assessment', 'offer'
+    'opening', 'vacancy', 'assessment', 'offer', 'candidate', 'resume', 'cv'
+]
+
+# Specific patterns that indicate this is about USING a product/service, not a job
+PRODUCT_SERVICE_PATTERNS = [
+    r'thought partner',
+    r'intelligent collaborator',
+    r'help(s)? (you|turn)',
+    r'start (your|a) (first )?chat',
+    r'ask (questions|claude)',
+    r'give (tasks|claude)',
+    r'what\'s coming next',
 ]
 
 
@@ -103,13 +128,29 @@ def rule_based_classify(subject: str, body: str) -> Tuple[str, float, bool]:
     """
     text = (subject + " " + body).lower()
     
+    # --- 0. Check for STRONG non-job patterns (highest priority) ---
+    # These override everything else
+    for pattern in STRONG_NON_JOB_PATTERNS:
+        if re.search(pattern, text, re.IGNORECASE):
+            return "NON_JOB", 0.95, False
+    
+    # Check for product/service onboarding patterns
+    product_pattern_count = sum(1 for pattern in PRODUCT_SERVICE_PATTERNS if re.search(pattern, text, re.IGNORECASE))
+    if product_pattern_count >= 2:  # Multiple product patterns = definitely not a job email
+        return "NON_JOB", 0.9, False
+    
     # --- 1. Strong NON_JOB filter ---
     # Check for strong non-job indicators IF there's no strong job context.
     non_job_score = sum(1 for keyword in NON_JOB_KEYWORDS if keyword in text)
     has_strong_job_context = any(keyword in text for keyword in JOB_CONTEXT_KEYWORDS)
     
+    # More nuanced NON_JOB detection:
+    # - If 2+ non-job keywords AND no job context = NON_JOB
+    # - If 3+ non-job keywords even with weak job context = NON_JOB
+    if non_job_score >= 3:
+        return "NON_JOB", 0.9, False
     if non_job_score >= 2 and not has_strong_job_context:
-        return "NON_JOB", 0.95, False # High confidence, no need for LLM
+        return "NON_JOB", 0.85, False
 
     # --- 2. Score each defined category ---
     scores = {}
@@ -124,7 +165,7 @@ def rule_based_classify(subject: str, body: str) -> Tuple[str, float, bool]:
         # If there's any job context (even if not strong), lean towards opportunity
         if has_strong_job_context:
             return "OPPORTUNITY_SIGNAL", 0.5, True  # Unsure, suggest LLM fallback
-        return "NON_JOB", 0.6, False # Likely non-job, no LLM needed for this
+        return "NON_JOB", 0.7, False # Likely non-job, slightly higher confidence
     
     # Get the highest scoring category
     max_category = max(scores, key=scores.get)
@@ -145,7 +186,7 @@ def rule_based_classify(subject: str, body: str) -> Tuple[str, float, bool]:
         if len(sorted_scores) > 1:
             second_best_score = sorted_scores[1][1]
             # If the best score is not significantly higher than the second best
-            if (max_score - second_best_score) < (total_patterns_in_category / 3): # Arbitrary threshold
+            if (max_score - second_best_score) < (total_patterns_in_category / 3):
                 should_use_llm = True
 
     return max_category, confidence, should_use_llm

@@ -49,6 +49,19 @@ services:
       - ./docker/n8n/data:/home/node/.n8n
     restart: unless-stopped
 
+  classifier-api:
+    build:
+      context: ./backend/classifier
+      dockerfile: Dockerfile
+    container_name: classifier-api
+    networks:
+      - infra_net
+    env_file:
+      - ./envs/.env
+    ports:
+      - "8001:8000"
+    restart: unless-stopped
+
 networks:
   infra_net:
     external: true

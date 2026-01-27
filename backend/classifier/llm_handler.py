@@ -2,24 +2,16 @@
 Module for handling interactions with an LLM for email classification.
 This version is adapted to use the Google Gemini API.
 """
-import os
-from google import genai  # FIXED IMPORT
+from google import genai
 import json
 import logging
 from typing import Optional, Tuple
 
+# Import configuration
+from config import config
+
 # Set up logging
 logger = logging.getLogger(__name__)
-
-# Try to load .env for local development, but don't fail if it doesn't exist
-try:
-    from dotenv import load_dotenv
-    load_dotenv()
-    logger.debug("Loaded .env file for local development")
-except ImportError:
-    logger.debug("python-dotenv not installed, using environment variables directly")
-except Exception as e:
-    logger.debug(f"Could not load .env: {e}")
 
 # Constants
 FALLBACK_CONFIDENCE = 0.75
@@ -28,14 +20,14 @@ VALID_CATEGORIES = {
     "APPLICATION_ACK", "REJECTION_SIGNAL", "OPPORTUNITY_SIGNAL", "NON_JOB"
 }
 
+
 def _get_client():
     """Get configured Gemini client."""
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
+    if not config.GEMINI_API_KEY:
         logger.error("GEMINI_API_KEY environment variable not set")
         raise ValueError("GEMINI_API_KEY must be set")
     
-    return genai.Client(api_key=api_key)
+    return genai.Client(api_key=config.GEMINI_API_KEY)
 
 
 async def classify_with_llm(

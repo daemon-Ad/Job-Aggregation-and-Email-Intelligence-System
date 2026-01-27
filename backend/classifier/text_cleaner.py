@@ -27,13 +27,17 @@ def clean_email(text: str, is_subject: bool = False) -> Tuple[str, List[str]]:
     cleaned_text = text
     extracted_urls = []
 
-    # Regex to find all URLs (fixed the double quote issue)
-    url_pattern = r'https?://\S+'
+    # Regex to find all URLs
+    # Excludes common wrapping characters: <>"'()[]{}
+    url_pattern = r'https?://[^\s<>"\'()\[\]{}]+'
 
     if not is_subject:
         # For the body, find URLs first before doing other cleaning
         extracted_urls = re.findall(url_pattern, cleaned_text, re.IGNORECASE)
         
+        # Post-process: strip any remaining trailing punctuation as safety net
+        extracted_urls = [url.rstrip('.,;:!?>)\]}\'') for url in extracted_urls]
+
         # Now, replace them with a placeholder for the classification step
         cleaned_text = re.sub(url_pattern, '[URL]', cleaned_text, flags=re.IGNORECASE)
 
@@ -49,7 +53,8 @@ def clean_email(text: str, is_subject: bool = False) -> Tuple[str, List[str]]:
         cleaned_text = re.sub(r'^\s*>.+', '', cleaned_text, flags=re.MULTILINE)
 
         # 2. Remove only invisible/zero-width unicode characters (keep ₹, ★, etc.)
-        cleaned_text = re.sub(r'[\u200b-\u200f\u202a-\u202e\ufeff\u2028\u2029]', '', cleaned_text)
+        # Remove markdown bold/italic markers
+        cleaned_text = re.sub(r'\*+', '', cleaned_text)
 
         # 3. Remove image placeholders
         cleaned_text = re.sub(r'\[image:.*?\]', '', cleaned_text, flags=re.IGNORECASE)
