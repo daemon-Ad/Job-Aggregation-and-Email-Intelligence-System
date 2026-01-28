@@ -99,3 +99,26 @@ CREATE TABLE opportunities (
     metadata TEXT,              -- e.g., Telegram chat title
     discovered_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+-- =========================
+-- Opportunity Processing Queue
+-- =========================
+-- This table acts as a queue for job opportunity links that are extracted
+-- from emails. A separate workflow processes items from this queue.
+CREATE TABLE opportunity_processing_queue (
+    id SERIAL PRIMARY KEY,
+    email_id INTEGER,
+    job_links JSONB NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    processed_at TIMESTAMP,
+
+    CONSTRAINT fk_email_id_in_opp_queue
+        FOREIGN KEY (email_id)
+        REFERENCES emails(email_id)
+        ON DELETE SET NULL,
+    CHECK (status IN ('pending', 'processing', 'processed', 'failed'))
+);
+
+-- Index for efficiently querying pending items
+CREATE INDEX idx_opp_queue_status ON opportunity_processing_queue(status);

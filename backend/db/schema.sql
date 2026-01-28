@@ -83,8 +83,28 @@ CREATE TABLE reminders (
     scheduled_for DATETIME NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending',
     created_by TEXT NOT NULL, -- system | user
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
     FOREIGN KEY (application_id) REFERENCES job_applications(application_id)
 );
+
+-- =========================
+-- Opportunity Processing Queue
+-- =========================
+-- This table acts as a queue for job opportunity links that are extracted
+-- from emails. A separate workflow processes items from this queue.
+CREATE TABLE opportunity_processing_queue (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email_id INTEGER,
+    job_links TEXT NOT NULL, -- Storing as JSON text
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    processed_at DATETIME,
+
+    FOREIGN KEY (email_id) REFERENCES emails(email_id),
+    CHECK (status IN ('pending', 'processing', 'processed', 'failed'))
+);
+
+-- Index for efficiently querying pending items
+CREATE INDEX idx_opp_queue_status ON opportunity_processing_queue(status);
+
+
 
