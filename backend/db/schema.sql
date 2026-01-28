@@ -106,5 +106,20 @@ CREATE TABLE opportunity_processing_queue (
 -- Index for efficiently querying pending items
 CREATE INDEX idx_opp_queue_status ON opportunity_processing_queue(status);
 
+-- =========================
+-- Manual Review Queue
+-- =========================
+-- This table holds emails that were classified as opportunities but
+-- failed initial link extraction, requiring manual review or a more
+-- powerful LLM-based extraction process.
+CREATE TABLE manual_review_queue (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email_id INTEGER UNIQUE NOT NULL,
+    reason TEXT,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (email_id) REFERENCES emails(email_id) ON DELETE CASCADE
+);
+
 
 
