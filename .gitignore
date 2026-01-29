@@ -50,3 +50,4 @@ docker/postgres/data/
 knowledge-base-reference.txt
 
 docs/
+local-checkpoints/
