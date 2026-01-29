@@ -51,6 +51,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 // --- API Communication ---
+
+const DEFAULT_WEBHOOK_URL = "http://localhost:5679/webhook/ef639907-3887-45a9-a5db-5654ffab87a9"
+
 function sendToBackend(data) {
   chrome.storage.local.get(['webhookUrl'], (result) => {
     const url = result.webhookUrl;
