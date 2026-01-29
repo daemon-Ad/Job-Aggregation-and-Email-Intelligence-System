@@ -23,18 +23,33 @@
   "content_scripts": [
     {
       "matches": [
-        "https://www.linkedin.com/jobs/view/*",
         "https://*.lever.co/*",
         "https://*.greenhouse.io/*",
-        "https://*.ashbyhq.com/*",
         "https://*.workday.com/*",
         "https://*.myworkdayjobs.com/*",
-        "https://*.workable.com/*",
-        "https://*.icims.com/*",
-        "https://*.bamboohr.com/jobs/*",
+        "https://*.taleo.net/*",
         "https://*.smartrecruiters.com/*",
+        "https://*.icims.com/*",
+        "https://*.brassring.com/*",
+        "https://*.joinsuperset.com/*",
+        "https://*.oraclecloud.com/*",
+        "https://*.fa.em2.oraclecloud.com/*",
+        "https://*.bamboohr.com/jobs/*",
+        "https://*.jobvite.com/*",
+        "https://*.recruiterbox.com/*",
+        "https://*.workable.com/*",
+        "https://*.ashbyhq.com/*",
+        "https://*.amazon.jobs/*",
+        "https://www.linkedin.com/jobs/view/*",
         "https://www.indeed.com/viewjob*",
-        "https://www.glassdoor.com/Job/*"
+        "https://www.glassdoor.com/Job/*",
+        "https://www.glassdoor.co.in/Job/*",
+        "https://www.naukri.com/*",
+        "https://www.monster.com/*",
+        "https://www.shine.com/*",
+        "https://www.instahyre.com/*",
+        "https://wellfound.com/jobs/*",
+        "https://angel.co/jobs/*"
       ],
       "js": ["content.js"],
       "run_at": "document_idle"
@@ -44,15 +59,15 @@
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
+      "16": "icons/icons16.png",
+      "48": "icons/icons48.png",
+      "128": "icons/icons128.png"
     }
   },
   
   "icons": {
-    "16": "icons/icon16.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
+    "16": "icons/icons16.png",
+    "48": "icons/icons48.png",
+    "128": "icons/icons128.png"
   }
 }

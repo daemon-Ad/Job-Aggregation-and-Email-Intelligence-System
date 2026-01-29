@@ -1,3 +1,18 @@
+// --- Badge Management ---
+// Show a badge when a job page is detected
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'jobPageDetected') {
+    // Show a badge on the extension icon
+    chrome.action.setBadgeText({ text: '!', tabId: sender.tab.id });
+    chrome.action.setBadgeBackgroundColor({ color: '#0066cc', tabId: sender.tab.id });
+  }
+});
+
+// Clear the badge when the user navigates to a different tab
+chrome.tabs.onActivated.addListener((activeInfo) => {
+  chrome.action.setBadgeText({ text: '', tabId: activeInfo.tabId });
+});
+
 // Listen for the popup asking to log a job
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'logFromPopup') {

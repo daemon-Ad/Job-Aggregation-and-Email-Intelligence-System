@@ -1,5 +1,8 @@
-// This script runs on job application pages and extracts relevant data.
+// Immediately notify the background script that a job page has been detected
+// This allows the background script to show a badge on the extension icon
+chrome.runtime.sendMessage({ action: 'jobPageDetected' });
 
+// This script runs on job application pages and extracts relevant data.
 console.log('Job Tracker content script loaded and ready to extract data.');
 
 // Function to extract job data from the current page
