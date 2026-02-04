@@ -109,7 +109,7 @@ Each workflow has a single responsibility:
 
 ---
 
-## Quick Start
+<!-- ## Quick Start
 
 ### Prerequisites
 - Docker & Docker Compose
@@ -151,10 +151,10 @@ Each workflow has a single responsibility:
    ```
 
 The system is now running. New job opportunities from configured Telegram channels will appear in the dashboard, and applications submitted via the browser extension will be automatically logged.
+ -->
+<!-- --- -->
 
----
-
-## How It Works
+<!-- ## How It Works
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -187,7 +187,7 @@ The system is now running. New job opportunities from configured Telegram channe
           │  Terminal UI       │
           │  (Textual/Python)  │
           └────────────────────┘
-```
+``` -->
 
 **Workflow Example: Applying to a Job**
 
@@ -231,7 +231,7 @@ Every workflow can be re-run with the same input without causing duplicates or e
 All data stays on your machine. No cloud dependencies, no tracking, no external data sharing.
 
 ---
-
+<!-- 
 ## Project Structure
 
 ```
@@ -248,7 +248,7 @@ job-tracker/
 └── envs/                    # Environment configuration
 ```
 
----
+--- -->
 
 ## Future Enhancements
 
@@ -263,7 +263,3 @@ job-tracker/
 MIT
 
 ---
-
-## Acknowledgments
-
-Built to bring sanity to the job search process. Every component serves a purpose: reducing manual work, preventing missed opportunities, and maintaining a reliable record of your job hunt.
