@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pipeline-app
+  namespace: job-tracker-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pipeline-app
+  template:
+    metadata:
+      labels:
+        app: pipeline-app
+    spec:
+      initContainers:
+      - name: wait-for-postgres
+        image: busybox:1.28
+        command: ['sh', '-c', 'until nc -z job-postgres 5432; do echo waiting for postgres; sleep 2; done;']
+      containers:
+      - name: pipeline-app
+        image: job-aggregation-pipeline:latest
+        imagePullPolicy: Never
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        envFrom:
+        - configMapRef:
+            name: job-tracker-config
+        - secretRef:
+            name: job-tracker-secrets
