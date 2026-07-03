@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: job-postgres
+  namespace: job-tracker-system
+spec:
+  serviceName: "job-postgres"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: job-postgres
+  template:
+    metadata:
+      labels:
+        app: job-postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16
+        ports:
+        - containerPort: 5432
+        envFrom:
+        - configMapRef:
+            name: job-tracker-config
+        - secretRef:
+            name: job-tracker-secrets
+        volumeMounts:
+        - name: postgres-data
+          mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: postgres-data
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: job-postgres
+  namespace: job-tracker-system
+spec:
+  ports:
+  - port: 5432
+  selector:
+    app: job-postgres
